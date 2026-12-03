@@ -1,0 +1,6 @@
+# 受試者資料與分析結果不要放進公開 repo
+*.csv
+results/
+sim_data/
+sim_results/
+__pycache__/

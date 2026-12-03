@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卡片分類研究</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">卡片分類研究</div>
+  <div class="prog"><div id="progbar"></div></div>
+  <div id="steplabel"></div>
+</header>
+<main id="app"><div class="box"><p>載入中…</p></div></main>
+<!-- 組別由網址 ?cond=FE/SE/FB/SB 決定（未指定時隨機）；設定請改 config.js -->
+<script>window.FIXED_COND = "";</script>
+<script src="config.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

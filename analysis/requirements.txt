@@ -1,0 +1,7 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+wordfreq   # 選用：資訊量（informativeness）
+jieba      # 選用：中文類別名稱斷詞
