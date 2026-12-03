@@ -36,7 +36,7 @@ window.CARDSETS = {
    },
    {
     "id": "E07",
-    "label": "烹飪爐具",
+    "label": "瓦斯爐",
     "en": "Cookers"
    },
    {
@@ -111,12 +111,12 @@ window.CARDSETS = {
    },
    {
     "id": "E22",
-    "label": "嵌入式爐台",
+    "label": "電磁爐",
     "en": "Hobs"
    },
    {
     "id": "E23",
-    "label": "熨斗",
+    "label": "電熨斗",
     "en": "Irons"
    },
    {
@@ -131,7 +131,7 @@ window.CARDSETS = {
    },
    {
     "id": "E26",
-    "label": "廚房秤",
+    "label": "料理秤",
     "en": "Kitchen scales"
    },
    {
@@ -181,7 +181,7 @@ window.CARDSETS = {
    },
    {
     "id": "E36",
-    "label": "處理器",
+    "label": "電腦處理器",
     "en": "Processors"
    },
    {
@@ -236,7 +236,7 @@ window.CARDSETS = {
    },
    {
     "id": "E47",
-    "label": "電動修剪器",
+    "label": "電動理髮器",
     "en": "Trimmers"
    },
    {
@@ -246,7 +246,7 @@ window.CARDSETS = {
    },
    {
     "id": "E49",
-    "label": "虛擬實境頭戴裝置",
+    "label": "虛擬實境眼鏡",
     "en": "VR headsets"
    },
    {
@@ -263,7 +263,7 @@ window.CARDSETS = {
   "cards": [
    {
     "id": "B01",
-    "label": "帳戶對帳單",
+    "label": "對帳單",
     "en": "Account statements"
    },
    {
@@ -273,7 +273,7 @@ window.CARDSETS = {
    },
    {
     "id": "B03",
-    "label": "親人身故帳戶處理協助",
+    "label": "身故繼承協助",
     "en": "Bereavement support"
    },
    {
@@ -283,12 +283,12 @@ window.CARDSETS = {
    },
    {
     "id": "B05",
-    "label": "預算規劃工具與資源",
+    "label": "記帳與預算工具",
     "en": "Budgeting tools and resources"
    },
    {
     "id": "B06",
-    "label": "汽車保險續保",
+    "label": "車險續保",
     "en": "Car insurance renewal"
    },
    {
@@ -313,17 +313,17 @@ window.CARDSETS = {
    },
    {
     "id": "B11",
-    "label": "活期存款帳戶",
+    "label": "活期存款",
     "en": "Current accounts"
    },
    {
     "id": "B12",
-    "label": "隨存隨取儲蓄",
+    "label": "活期儲蓄存款",
     "en": "Daily savings"
    },
    {
     "id": "B13",
-    "label": "資料與隱私設定",
+    "label": "個資與隱私設定",
     "en": "Data and privacy control"
    },
    {
@@ -338,12 +338,12 @@ window.CARDSETS = {
    },
    {
     "id": "B16",
-    "label": "數位金融使用輔導",
+    "label": "數位金融教學",
     "en": "Digital confidence"
    },
    {
     "id": "B17",
-    "label": "財務困難協助",
+    "label": "經濟困難協助",
     "en": "Financial assistance"
    },
    {
@@ -368,7 +368,7 @@ window.CARDSETS = {
    },
    {
     "id": "B22",
-    "label": "詐騙警示與監控",
+    "label": "防詐警示與監控",
     "en": "Fraud alerts and monitoring"
    },
    {
@@ -378,12 +378,12 @@ window.CARDSETS = {
    },
    {
     "id": "B24",
-    "label": "手機行動支付",
+    "label": "行動支付",
     "en": "Google/apple pay"
    },
    {
     "id": "B25",
-    "label": "保障額度試算",
+    "label": "保險保障試算",
     "en": "Insurance coverage calculator"
    },
    {
@@ -393,12 +393,12 @@ window.CARDSETS = {
    },
    {
     "id": "B27",
-    "label": "國際匯款",
+    "label": "跨境匯款",
     "en": "International payments"
    },
    {
     "id": "B28",
-    "label": "海外投資交易",
+    "label": "海外證券交易",
     "en": "International trading"
    },
    {
@@ -433,22 +433,22 @@ window.CARDSETS = {
    },
    {
     "id": "B35",
-    "label": "網路消費",
+    "label": "網路購物付款",
     "en": "Online purchases"
    },
    {
     "id": "B36",
-    "label": "其他借款方案",
+    "label": "其他貸款方案",
     "en": "Other borrowing options"
    },
    {
     "id": "B37",
-    "label": "透支保障",
+    "label": "透支保護",
     "en": "Overdraft protection"
    },
    {
     "id": "B38",
-    "label": "個人信貸試算",
+    "label": "信用貸款試算",
     "en": "Personal loan calculator"
    },
    {
@@ -458,7 +458,7 @@ window.CARDSETS = {
    },
    {
     "id": "B40",
-    "label": "個人化理財建議",
+    "label": "專屬理財建議",
     "en": "Personalized financial advice"
    },
    {
@@ -473,7 +473,7 @@ window.CARDSETS = {
    },
    {
     "id": "B43",
-    "label": "紅利回饋計畫",
+    "label": "紅利點數回饋",
     "en": "Rewards programme"
    },
    {
@@ -488,7 +488,7 @@ window.CARDSETS = {
    },
    {
     "id": "B46",
-    "label": "股票交易",
+    "label": "股票買賣",
     "en": "Stock trading and shares"
    },
    {
@@ -503,7 +503,7 @@ window.CARDSETS = {
    },
    {
     "id": "B49",
-    "label": "旅遊平安險",
+    "label": "旅遊保險",
     "en": "Travel insurance"
    },
    {

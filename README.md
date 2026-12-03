@@ -8,7 +8,7 @@
 |---|---|---|
 | 人數 | 每組 40 人，共 160 人（§3.1） | **每組 10 人，共 40 人**；線上表單會在某組完成 10 人後拒絕新登記 |
 | 語言 | 英文（英國受試者，§3.1） | **全程繁體中文**：介面、卡片、問卷 |
-| 卡片 | Appendix A 英文卡片 | 逐張翻成臺灣用語（對照表見文末）；英國特有項目改用最接近的說法，例如 ISA →「個人免稅儲蓄帳戶」 |
+| 卡片 | Appendix A 英文卡片 | 逐張翻成臺灣用語（對照表見文末）；英國特有項目改用最接近的說法，例如 ISA →「個人免稅儲蓄帳戶」；臺灣銀行既有的產品名稱直接沿用（活期存款／活期儲蓄存款／定期存款／定期儲蓄存款） |
 | BFI-2-XS | 英文原版（Soto & John, 2017b） | Zhang et al. (2022) 中文版 BFI-2 附錄中對應的 15 題，轉為繁體 |
 | CRT | 美元 | 改為新臺幣（110 元／100 元／5 元），題目結構與正確答案不變 |
 | 資料收集 | UXtweak 平台（§3.3.1） | 自製網頁 + 線上表單（Google 試算表）；受試者先輸入編號，編號重複會顯示錯誤訊息 |
@@ -169,53 +169,53 @@ Zhang, B., et al. (2022). The Big Five Inventory–2 in China: A comprehensive p
 
 | # | e-commerce 中文 | 原文 | # | banking 中文 | 原文 |
 |---|---|---|---|---|---|
-| E01 | 冷氣機 | Air conditioners | B01 | 帳戶對帳單 | Account statements |
+| E01 | 冷氣機 | Air conditioners | B01 | 對帳單 | Account statements |
 | E02 | 空氣清淨機 | Air purifiers | B02 | 信用卡餘額代償 | Balance transfer |
-| E03 | 相機 | Cameras | B03 | 親人身故帳戶處理協助 | Bereavement support |
+| E03 | 相機 | Cameras | B03 | 身故繼承協助 | Bereavement support |
 | E04 | 充電器 | Chargers | B04 | 債券 | Bonds |
-| E05 | 咖啡機 | Coffee makers | B05 | 預算規劃工具與資源 | Budgeting tools and resources |
-| E06 | 滑鼠 | Computer mice | B06 | 汽車保險續保 | Car insurance renewal |
-| E07 | 烹飪爐具 | Cookers | B07 | 無卡提款 | Cardless cash withdrawal |
+| E05 | 咖啡機 | Coffee makers | B05 | 記帳與預算工具 | Budgeting tools and resources |
+| E06 | 滑鼠 | Computer mice | B06 | 車險續保 | Car insurance renewal |
+| E07 | 瓦斯爐 | Cookers | B07 | 無卡提款 | Cardless cash withdrawal |
 | E08 | 油炸鍋 | Deep fryers | B08 | 支票付款 | Cheque payments |
 | E09 | 桌上型電腦 | Desktop computers | B09 | 保險理賠 | Claims |
 | E10 | 洗碗機 | Dishwashers | B10 | 信用評分 | Credit score |
-| E11 | 無人機 | Drones | B11 | 活期存款帳戶 | Current accounts |
-| E12 | 電子書閱讀器 | E-readers | B12 | 隨存隨取儲蓄 | Daily savings |
-| E13 | 電熱水壺 | Electric kettles | B13 | 資料與隱私設定 | Data and privacy control |
+| E11 | 無人機 | Drones | B11 | 活期存款 | Current accounts |
+| E12 | 電子書閱讀器 | E-readers | B12 | 活期儲蓄存款 | Daily savings |
+| E13 | 電熱水壺 | Electric kettles | B13 | 個資與隱私設定 | Data and privacy control |
 | E14 | 電動牙刷 | Electric toothbrushes | B14 | 簽帳金融卡 | Debit cards |
 | E15 | 電風扇 | Fans | B15 | 債務協商服務 | Debt management services |
-| E16 | 冷凍櫃 | Freezers | B16 | 數位金融使用輔導 | Digital confidence |
-| E17 | 冰箱 | Fridges | B17 | 財務困難協助 | Financial assistance |
+| E16 | 冷凍櫃 | Freezers | B16 | 數位金融教學 | Digital confidence |
+| E17 | 冰箱 | Fridges | B17 | 經濟困難協助 | Financial assistance |
 | E18 | 遊戲主機 | Gaming consoles | B18 | 理財教育線上講座 | Financial education webinars |
 | E19 | 顯示卡 | Graphic cards | B19 | 定期存款 | Fixed deposit |
 | E20 | 吹風機 | Hair dryers | B20 | 定期儲蓄存款 | Fixed term savings |
 | E21 | 耳機 | Headphones | B21 | 固定利率信用卡 | Fixed-rate credit card |
-| E22 | 嵌入式爐台 | Hobs | B22 | 詐騙警示與監控 | Fraud alerts and monitoring |
-| E23 | 熨斗 | Irons | B23 | 基金績效 | Fund performance |
-| E24 | 果汁機 | Juicers | B24 | 手機行動支付 | Google/apple pay |
-| E25 | 鍵盤 | Keyboards | B25 | 保障額度試算 | Insurance coverage calculator |
-| E26 | 廚房秤 | Kitchen scales | B26 | 利率 | Interest rates |
-| E27 | 筆記型電腦 | Laptops | B27 | 國際匯款 | International payments |
-| E28 | 麥克風 | Microphones | B28 | 海外投資交易 | International trading |
+| E22 | 電磁爐 | Hobs | B22 | 防詐警示與監控 | Fraud alerts and monitoring |
+| E23 | 電熨斗 | Irons | B23 | 基金績效 | Fund performance |
+| E24 | 果汁機 | Juicers | B24 | 行動支付 | Google/apple pay |
+| E25 | 鍵盤 | Keyboards | B25 | 保險保障試算 | Insurance coverage calculator |
+| E26 | 料理秤 | Kitchen scales | B26 | 利率 | Interest rates |
+| E27 | 筆記型電腦 | Laptops | B27 | 跨境匯款 | International payments |
+| E28 | 麥克風 | Microphones | B28 | 海外證券交易 | International trading |
 | E29 | 微波爐 | Microwave ovens | B29 | 投資帳戶 | Investment accounts |
 | E30 | 電腦螢幕 | Monitors | B30 | 個人免稅儲蓄帳戶 | Isa accounts |
 | E31 | 樂器 | Musical instruments | B31 | 壽險保障 | Life insurance coverage |
 | E32 | 烤箱 | Ovens | B32 | 行動銀行 | Mobile banking app |
 | E33 | 電腦遊戲 | PC games | B33 | 房貸試算 | Mortgage calculator |
 | E34 | 手機殼 | Phone cases | B34 | 房貸利率 | Mortgage rates |
-| E35 | 印表機 | Printers | B35 | 網路消費 | Online purchases |
-| E36 | 處理器 | Processors | B36 | 其他借款方案 | Other borrowing options |
-| E37 | 電暖器 | Radiators | B37 | 透支保障 | Overdraft protection |
-| E38 | 收音機 | Radios | B38 | 個人信貸試算 | Personal loan calculator |
+| E35 | 印表機 | Printers | B35 | 網路購物付款 | Online purchases |
+| E36 | 電腦處理器 | Processors | B36 | 其他貸款方案 | Other borrowing options |
+| E37 | 電暖器 | Radiators | B37 | 透支保護 | Overdraft protection |
+| E38 | 收音機 | Radios | B38 | 信用貸款試算 | Personal loan calculator |
 | E39 | 掃描器 | Scanners | B39 | 個人退休金 | Personal pension |
-| E40 | 電動刮鬍刀 | Shavers | B40 | 個人化理財建議 | Personalized financial advice |
+| E40 | 電動刮鬍刀 | Shavers | B40 | 專屬理財建議 | Personalized financial advice |
 | E41 | 智慧手錶 | Smart watches | B41 | 房貸轉貸方案 | Remortgage options |
 | E42 | 智慧型手機 | Smartphones | B42 | 退休規劃試算 | Retirement planning calculator |
-| E43 | 喇叭 | Speakers | B43 | 紅利回饋計畫 | Rewards programme |
+| E43 | 喇叭 | Speakers | B43 | 紅利點數回饋 | Rewards programme |
 | E44 | 桌上型攪拌機 | Stand mixers | B44 | 儲蓄方案 | Savings options |
 | E45 | 平板電腦 | Tablets | B45 | 自主投資個人退休金帳戶 | Self-invested personal pension (SIPP) |
-| E46 | 電視 | Televisions | B46 | 股票交易 | Stock trading and shares |
-| E47 | 電動修剪器 | Trimmers | B47 | 學生帳戶 | Student account |
+| E46 | 電視 | Televisions | B46 | 股票買賣 | Stock trading and shares |
+| E47 | 電動理髮器 | Trimmers | B47 | 學生帳戶 | Student account |
 | E48 | 吸塵器 | Vacuum cleaners | B48 | 就學貸款還款 | Student loan repayment |
-| E49 | 虛擬實境頭戴裝置 | VR headsets | B49 | 旅遊平安險 | Travel insurance |
+| E49 | 虛擬實境眼鏡 | VR headsets | B49 | 旅遊保險 | Travel insurance |
 | E50 | 洗衣機 | Washing machines | B50 | 信託服務 | Trustee banking |
