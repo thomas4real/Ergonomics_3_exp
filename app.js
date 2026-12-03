@@ -180,7 +180,7 @@ function renderPid(){
     const pid = inp.value.trim().toUpperCase();
     inp.value = pid;
     if (!new RegExp(CONFIG.pidPattern).test(pid)) return showErr(`編號格式不正確，${CONFIG.pidHint}。`);
-    btn.disabled = true; btn.textContent = "確認中…";
+    btn.disabled = true; btn.textContent = "確認中…（可能需要 5–10 秒）";
     const res = await registerPid(pid);
     btn.disabled = false; btn.textContent = "確認編號";
     if (!res.ok) return showErr(res.msg);
@@ -198,10 +198,21 @@ const MSG = {
 };
 async function api(payload){
   // text/plain 的 POST 不會觸發 CORS 預檢；Apps Script 回應會轉址到 googleusercontent 並允許跨網域讀取
-  const r = await fetch(CONFIG.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-                                          body:JSON.stringify(payload), redirect:"follow"});
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 25000);   // 25 秒沒回應就放棄，不會一直卡住
+  try{
+    const r = await fetch(CONFIG.endpoint, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+                                            body:JSON.stringify(payload), redirect:"follow", signal:ctl.signal});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text();
+    try { return JSON.parse(txt); }
+    catch(e){ console.warn("線上表單回應不是 JSON：", txt.slice(0, 300)); throw new Error("NOTJSON"); }
+  } finally { clearTimeout(timer); }
+}
+function apiErrMsg(e){
+  console.warn("線上表單錯誤：", e);
+  if (e && e.name==="AbortError") return "線上表單超過 25 秒沒有回應，請再按一次「確認編號」；若一直如此，請洽詢研究者。";
+  if (e && e.message==="NOTJSON") return "線上表單設定有誤（沒有回傳資料，可能是部署權限不是「所有人」），請洽詢研究者。";
+  return MSG.network;
 }
 async function registerPid(pid){
   if (!CONFIG.endpoint){
@@ -216,7 +227,7 @@ async function registerPid(pid){
     if (r.error==="duplicate") return {ok:false, msg:MSG.duplicate(pid)};
     if (r.error==="full") return {ok:false, msg:MSG.full};
     return {ok:false, msg:"線上表單回報錯誤：" + (r.error || "未知錯誤") + "，請洽詢研究者。"};
-  }catch(e){ return {ok:false, msg:MSG.network}; }
+  }catch(e){ return {ok:false, msg:apiErrMsg(e)}; }
 }
 function renderConsent(){
   const a = S.answers;
