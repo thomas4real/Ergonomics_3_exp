@@ -28,8 +28,16 @@ const QUOTA = 10;                 // 每組完成人數上限（本研究每組 
 const SH_REG = 'registrations';   // 受試者編號登記
 const SH_RES = 'responses';       // 完成資料（每人一列，json 欄為完整紀錄）
 const REG_HEADER = ['registered_at', 'pid', 'condition', 'sid'];
+// 前 10 欄維持原順序（分析程式讀 json 欄；程式以欄位位置判斷 attention_pass 與 sid）
+// 之後的欄位把 json 展開，方便直接在試算表閱讀
+const EXTRA_HEADER = ['E_外向性', 'A_親和性', 'C_盡責性', 'N_負向情緒', 'O_開放性',
+                      'crt1_答案', 'crt1_答對', 'crt2_答案', 'crt2_答對', 'crt3_答案', 'crt3_答對',
+                      '性別', '年齡', '學歷', '月收入', '網站使用頻率',
+                      '回饋_標籤清晰度', '回饋_難易度', '回饋_專注', '回饋_花費時間', '回饋_卡片數量', '回饋_開放意見',
+                      '分類結果（類別：卡片）'].concat(Array.from({length: 15}, (_, i) => 'BFI_' + (i + 1)));
 const RES_HEADER = ['received_at', 'pid', 'condition', 'n_cards_shown', 'n_categories',
-                    'time_spent_s', 'crt_score', 'attention_pass', 'json', 'sid'];
+                    'time_spent_s', 'crt_score', 'attention_pass', 'json', 'sid'].concat(EXTRA_HEADER);
+const TEXT_COLS = ['性別', '年齡', '學歷', '月收入', '網站使用頻率'].map(h => RES_HEADER.indexOf(h) + 1);   // 人口資料欄存成文字，避免 25-34 被當成日期
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -99,8 +107,26 @@ function submit_(rec) {
   const hit = rows_(res).find(r => norm_(r[1]) === pid);
   if (hit) return String(hit[9]) === String(rec.sid) ? {ok: true, again: true} : {ok: false, error: 'duplicate'};
   res.appendRow([new Date(), pid, rec.condition, rec.n_cards_shown, rec.n_categories, rec.time_spent_s,
-                 rec.crt_score, rec.attention_pass === true, JSON.stringify(rec), rec.sid]);
+                 rec.crt_score, rec.attention_pass === true, JSON.stringify(rec), rec.sid].concat(extras_(rec)));
   return {ok: true};
+}
+
+/** 把一筆紀錄展開成 EXTRA_HEADER 對應的欄位值。 */
+function extras_(rec) {
+  const v = x => (x === undefined || x === null) ? '' : x;
+  const r2 = x => (typeof x === 'number') ? Math.round(x * 100) / 100 : '';
+  const b = rec.bfi2xs || {}, sc = b.scores || {}, d = rec.demographics || {}, f = rec.feedback || {};
+  const crt = {}; (rec.crt || []).forEach(c => { crt[c.item] = c; });
+  const crtCols = [];
+  ['crt1', 'crt2', 'crt3'].forEach(k => { crtCols.push(crt[k] ? v(crt[k].answer) : '', crt[k] ? crt[k].correct === true : ''); });
+  const items = {}; (b.items || []).forEach(i => { items[i.n] = i.response; });
+  const cats = (rec.categories || []).map(c => c.label + '：' + (c.card_labels || []).join('、')).join(' ｜ ');
+  return [r2(sc.E), r2(sc.A), r2(sc.C), r2(sc.N), r2(sc.O)]
+    .concat(crtCols)
+    .concat([v(d.gender), v(d.age), v(d.education), v(d.income), v(d.domain_visit_freq)])
+    .concat([v(f.label_clarity), v(f.difficulty), v(f.focus), v(f.time_spent), v(f.number_of_cards), v(f.open)])
+    .concat([cats])
+    .concat(Array.from({length: 15}, (_, i) => v(items[i + 1])));
 }
 
 /* ---------- 工具 ---------- */
@@ -112,6 +138,12 @@ function sheet_(name, header) {
     sh.appendRow(header);
     sh.getRange('B:B').setNumberFormat('@');   // 編號一律存成文字，避免 001 被轉成 1
     sh.setFrozenRows(1);
+    if (name === SH_RES) TEXT_COLS.forEach(c => sh.getRange(1, c, sh.getMaxRows(), 1).setNumberFormat('@'));
+  }
+  const head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].filter(x => x !== '');
+  if (head.length < header.length) {             // 舊版建立的工作表：補上新增的欄位標題
+    sh.getRange(1, 1, 1, header.length).setValues([header]);
+    if (name === SH_RES) TEXT_COLS.forEach(c => sh.getRange(1, c, sh.getMaxRows(), 1).setNumberFormat('@'));
   }
   return sh;
 }
