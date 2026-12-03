@@ -106,6 +106,7 @@ python analysis/kuric_analysis.py responses.csv --out results
 | Fig 7 與迴歸外推 | `fig7_bootstrap_between.png`、`regression_*.csv` |
 | 式 (5) | summary §7 末 |
 | Table 7、8、B1 | `table7_*.csv`、`table8_*.csv`、`tableB1_*.csv` |
+| Table B2（子群主題分析） | 需 `--coding`；`tableB2_subgroup_themes_all.csv` |
 
 **主題分析（§3.5.3）的人工編碼**：
 1. 兩位研究者在 `labels_for_coding.csv` 的 `standardized` 欄填入標準化主題，無法歸類者填 `-`。
@@ -131,7 +132,7 @@ python analysis/kuric_analysis.py sim_data --out sim_results
 | 自助法停止準則 | 至少 20 次，且累積平均變化 < 0.001（§3.5） |
 | 資訊量 | 每個詞取 8 − Zipf 詞頻（wordfreq，中文用 zh 詞頻），加總該受試者所有類別名稱的詞 |
 | 式 (5) 的 log | 以 10 為底（§5.1：60% → 35 人、100% → 15 人） |
-| 三分位分組 | 低分組 ≤ 第 33 百分位、高分組 ≥ 第 67 百分位；隨機基準為 20 次隨機分組（§3.5） |
+| 三分位分組 | 依分數排序，取最低與最高各 ⌊N/3⌋ 人（原文 40 人 → 各 13 人，對應 Table 8 的 N = 26、§4.4 的 U(26)）；同分以固定亂數種子決定；隨機基準為 20 次隨機分組（§3.5）。本研究每組 10 人 → 各 3 人 |
 
 人口資料的類別數由原文 §3.1 卡方檢定的自由度反推：性別 2、年齡 4、教育 3、收入 5（改新臺幣）、造訪頻率 3；性別另加「其他／不願透露」。
 

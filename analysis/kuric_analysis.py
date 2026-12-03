@@ -249,6 +249,13 @@ def fit_models(n, y, target):
             rows.append(dict(model=name, R2=np.nan, n_for_target=None, params=str(e)[:40]))
     return pd.DataFrame(rows).sort_values("R2", ascending=False)
 
+def terciles(dc, v, seed):
+    """依分數排序取最低與最高各 floor(N/3) 人（原文 N=40 → 各 13 人，對應 Table 8 的 N=26、§4.4 的 U(26)）。
+    同分時以固定亂數種子隨機排序決定（原文未說明同分處理）。"""
+    k = len(dc) // 3
+    order = dc.sample(frac=1, random_state=seed).sort_values(v, kind="mergesort")
+    return order.head(k), order.tail(k)
+
 def eq5(n_cards, subset):
     """式 (5)：N = 15 − 90·log10(|S|/|C|)。log 以 10 為底（60% → 35、100% → 15，與原文 §5.1 一致）。"""
     return 15 - 90 * math.log10(subset / n_cards)
@@ -325,25 +332,36 @@ def export_labels(recs, sets, out):
                              card_ids=" ".join(c["cards"]), standardized=""))
     pd.DataFrame(rows).sort_values(["cond", "label"]).to_csv(os.path.join(out, "labels_for_coding.csv"), index=False, encoding="utf-8-sig")
 
-def thematic(coding_csv, out):
+UNSTD = ["", "-", "UNSTANDARDIZED", "未標準化"]
+
+def load_coding(coding_csv):
     df = pd.read_csv(coding_csv).fillna({"standardized": ""})
     df["standardized"] = df["standardized"].astype(str).str.strip()
-    unstd = df["standardized"].isin(["", "-", "UNSTANDARDIZED", "未標準化"])
+    df["pid"] = df["pid"].astype(str)
+    return df
+
+def theme_stats(d):
+    """一組類別（某組別或某子群）的主題統計：標準化類別數、式 4 一致度、原始類別數、未標準化類別數。"""
+    unstd = d["standardized"].isin(UNSTD)
+    s = d[~unstd]; rows = []
+    for std, g in s.groupby("standardized"):
+        N = g["pid"].nunique()
+        P = Counter(cid for ids in g["card_ids"] for cid in str(ids).split())
+        M = len(P)
+        rows.append(dict(standardization=std, participants=N, cards=M, agreement=100 * sum(P.values()) / (M * N)))   # 式 4
+    scores = [r["agreement"] for r in rows]
+    return dict(raw_categories=len(d), standardizations=s["standardized"].nunique(),
+                agreement_M=np.mean(scores) if scores else np.nan, unstandardized_categories=int(unstd.sum())), rows
+
+def thematic(coding_csv, out):
+    df = load_coding(coding_csv)
     t5, agr = [], []
     for cond in [CNAME[c] for c in CONDS]:
         d = df[df["cond"] == cond]
         if not len(d): continue
-        u = d[unstd.loc[d.index]]; s = d[~unstd.loc[d.index]]
-        scores = []
-        for std, g in s.groupby("standardized"):
-            N = g["pid"].nunique()
-            P = Counter(cid for ids in g["card_ids"] for cid in str(ids).split())
-            M = len(P)
-            A = 100 * sum(P.values()) / (M * N)          # 式 4
-            scores.append(A)
-            agr.append(dict(cond=cond, standardization=std, participants=N, cards=M, agreement=A))
-        t5.append(dict(condition=cond, raw_categories=len(d), standardizations=s["standardized"].nunique(),
-                       agreement_M=np.mean(scores) if scores else np.nan, unstandardized_categories=len(u)))
+        st, rows = theme_stats(d)
+        t5.append(dict(condition=cond, **st))
+        agr += [dict(cond=cond, **r) for r in rows]
     t5 = pd.DataFrame(t5); agr = pd.DataFrame(agr)
     tests = []
     if len(agr) and agr["cond"].nunique() > 1:
@@ -361,7 +379,7 @@ def thematic(coding_csv, out):
     t5.to_csv(os.path.join(out, "table5_thematic.csv"), index=False)
     agr.to_csv(os.path.join(out, "thematic_agreement_by_standardization.csv"), index=False)
     # Fig 4–5：每個標準化類別有幾位受試者使用（門檻 ≥ 4 人）
-    freq = (df[~unstd].groupby(["cond", "standardized"])["pid"].nunique().rename("participants").reset_index())
+    freq = (df[~df["standardized"].isin(UNSTD)].groupby(["cond", "standardized"])["pid"].nunique().rename("participants").reset_index())
     freq.to_csv(os.path.join(out, "fig4_5_standardization_frequency.csv"), index=False)
     return t5, pd.DataFrame(tests), freq
 
@@ -498,6 +516,10 @@ def main():
         r_ = mwu(df.loc[df.set == "full", t_], df.loc[df.set == "subset", t_])
         md.append(f"| {TRAITS[t_]} | U({r_['n']}) = {r_['U']:.1f} | {fmt_p(r_['p'])} |")
     t = chi2_table(df, "crt", "set"); md.append(f"| Cognitive Reflection | χ²({t['df']}, {t['n']}) = {t['chi2']:.2f} | {fmt_p(t['p'])} |")
+    ct = pd.crosstab(df["set"].map({"full": "全集", "subset": "子集"}), df["crt"]).reindex(columns=[0, 1, 2, 3], fill_value=0)
+    md.append("\nCRT 分數分布（答對題數 0–3，對應原文 Fig 2f；以卡方檢定比較，df = 3）：\n")
+    md.append("| | 0 | 1 | 2 | 3 |\n|---|---|---|---|---|")
+    for idx, r in ct.iterrows(): md.append(f"| {idx} | " + " | ".join(str(int(x)) for x in r.values) + " |")
 
     # ---- RQ1：相似度矩陣、Mantel、k-means AMI
     arrays, mats, labs, ks = {}, {}, {}, {}
@@ -621,7 +643,7 @@ def main():
     md.append(f"\n式 (5) 樣本數公式（原文 §5.1）：50 張中抽 30 張 → N = {eq5(50, 30):.1f}；全集 → N = {eq5(50, 50):.1f}\n")
 
     # ---- RQ3 / RQ4：高低三分位
-    md.append("\n## 8. RQ3–RQ4：人格與認知反思（原文 §4.3–4.4、Table 7、Table 8、Table B1）\n")
+    md.append("\n## 8. RQ3–RQ4：人格與認知反思（原文 §4.3–4.4、Table 7、Table 8、Table B1–B2）\n")
     t7, t8, b1 = [], [], []
     meas = ["time_spent", "n_categories", "perceived_time", "perceived_count", "label_clarity", "difficulty", "focus"] + (["informativeness"] if info else [])
     groups = {}
@@ -633,8 +655,7 @@ def main():
             P, Sh = pair_arrays([rec_c[p] for p in pids], cs); return sim_from(P, Sh)
         row = dict(condition=CNAME[c])
         for v in list(TRAITS) + ["crt"]:
-            lo_t, hi_t = dc[v].quantile(1 / 3), dc[v].quantile(2 / 3)
-            lo, hi = dc[dc[v] <= lo_t], dc[dc[v] >= hi_t]
+            lo, hi = terciles(dc, v, a.seed)
             groups[(c, v)] = (lo, hi)
             if len(lo) >= 2 and len(hi) >= 2:
                 row[v] = spearman_nan(upper(S_of(lo.pid)), upper(S_of(hi.pid)))
@@ -643,7 +664,7 @@ def main():
                     t8.append(dict(condition=CNAME[c], trait=TRAITS.get(v, "Cognitive Reflection"), measure=m_,
                                    low_M=lo[m_].mean(), low_SD=lo[m_].std(),
                                    high_M=hi[m_].mean(), high_SD=hi[m_].std(), **t))
-        k3 = max(2, round(len(dc) / 3))
+        k3 = len(dc) // 3
         perm = []
         for _ in range(20):                                   # 20 次隨機分組基準（原文 §3.5）
             p_ = rng.permutation(dc.pid.values)
@@ -679,6 +700,23 @@ def main():
     b1 = pd.DataFrame(b1); b1.to_csv(os.path.join(a.out, "tableB1_full_vs_subset_within_groups.csv"), index=False)
     if len(b1):
         md.append(f"\nTable B1：同一高／低分組內全集 vs 子集，p < .05 共 {int((b1.p < .05).sum())} 項（見 tableB1_full_vs_subset_within_groups.csv）")
+    # Table B2：高／低分子群各自的主題分析（需先完成人工編碼；原文 Appendix B 只列標準化類別數差 > 6 者）
+    if a.coding and groups:
+        cod = load_coding(a.coding); b2 = []
+        for (c, v), (lo, hi) in groups.items():
+            dcod = cod[cod["cond"] == CNAME[c]]
+            st = {side: theme_stats(dcod[dcod["pid"].isin(g.pid.astype(str))])[0] for side, g in [("Low", lo), ("High", hi)]}
+            diff = abs(st["High"]["standardizations"] - st["Low"]["standardizations"])
+            for side in ["Low", "High"]:
+                b2.append(dict(trait=TRAITS.get(v, "Cognitive Reflection"), condition=CNAME[c], group=side,
+                               std_diff=diff, **st[side]))
+        b2 = pd.DataFrame(b2); b2.to_csv(os.path.join(a.out, "tableB2_subgroup_themes_all.csv"), index=False)
+        big = b2[b2.std_diff > 6]
+        md.append(f"\nTable B2：子群主題分析，標準化類別數高低差 > 6 者共 {len(big)//2} 組（全部見 tableB2_subgroup_themes_all.csv）\n")
+        if len(big):
+            md.append("| 特質 | 組別 | 子群 | 標準化類別數 | 一致度 M | 原始類別數 | 未標準化類別數 |\n|---|---|---|---|---|---|---|")
+            for _, r in big.iterrows():
+                md.append(f"| {r.trait} | {r.condition} | {r.group} | {r.standardizations} | {r.agreement_M:.2f} | {r.raw_categories} | {r.unstandardized_categories} |")
 
     open(os.path.join(a.out, "summary.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
