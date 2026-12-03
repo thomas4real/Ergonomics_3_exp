@@ -66,7 +66,6 @@
    - 用瀏覽器開啟網址，看到 `"ok":true` 和 `sheet_url` 就代表成功。
 2. **填入設定**：用記事本或 VS Code 開啟 `config.js`：
    - `endpoint`：貼上第 1 步取得的網址
-   - `contact`：填研究者聯絡方式
    - 存檔即可，不需要執行任何程式。如果網頁出現「設定檔讀取失敗」，通常是引號或逗號被刪掉了。
    - 同意書文字在 `app.js` 的 `renderConsent`；有 IRB 規定時再修改。
 3. **上線**：把 9 個網頁檔案放到 GitHub Pages（建立 repo → 上傳 → Settings → Pages），每組受試者拿到對應的頁面網址。

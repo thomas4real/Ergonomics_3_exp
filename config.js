@@ -12,8 +12,6 @@ window.CONFIG = {
   pidHint: "例如 P01（英文字母或數字，2–20 字）",
   subsetSize: 30,            // 原文 §3.3.2：50 張中隨機抽 30 張（60%）
   allowRandomAssign: true,   // 網址沒有 ?cond= 時是否隨機分派組別
-  // ② 同意書上顯示的研究者聯絡方式
-  contact: "研究者：＿＿＿（請填 Email）",
   // ---- 以下為研究材料，除非要更改實驗設計，請勿修改 ----
   // BFI-2-XS（Soto & John, 2017b）15 題，中文題目取自 Zhang et al. (2022) 中文版 BFI-2 附錄（轉為繁體）。
   // bfi2 = 該題在 60 題 BFI-2 中的題號；反向計分與 BFI-2-XS 官方計分鍵一致。

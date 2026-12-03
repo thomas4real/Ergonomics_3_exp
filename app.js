@@ -227,7 +227,6 @@ function renderConsent(){
     h("div",{class:"box"},
       h("p",{},"本研究為課程研究之複製實驗，僅蒐集您的作答內容（不含姓名、聯絡方式等可辨識個人身分的資料），資料以代碼儲存，僅用於學術分析與報告。"),
       h("p",{},"參與完全自願，您可以隨時關閉頁面退出，不會有任何不利影響；未完成的資料不會被使用。"),
-      h("p",{class:"muted"}, CONFIG.contact),
       h("label",{class:"check", for:"c1"}, c1, h("span",{},"我已閱讀上述說明，並同意參與本研究。")),
       h("label",{class:"check", for:"c2"}, c2, h("span",{},"我已年滿 18 歲。"))),
     errBox(),
