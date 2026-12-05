@@ -3,7 +3,8 @@
  *
  * 功能
  *   1. 受試者輸入編號時登記（register）：編號重複 → 回傳 duplicate，網頁顯示錯誤訊息
- *   2. 某組完成人數達 QUOTA → 回傳 full，網頁顯示「本組額滿」；QUOTA 為 0 的組 → 回傳 closed（停止收案）
+ *   2. QUOTA 為 0 的組 → 回傳 closed（停止收案）；QUOTA 為數字的組完成人數達上限 → 回傳 full；
+ *      QUOTA 為 null 的組不設上限（達到 TARGET 後仍可繼續收）
  *   3. 完成實驗時寫入完整資料（submit）；同一編號不會被寫入兩次
  *
  * 設定步驟
@@ -24,9 +25,10 @@
  *
  * ※ 修改本程式後要「部署 → 管理部署作業 → 編輯 → 版本：新版本」才會生效。
  */
-// 每組完成人數上限（只計注意力檢核通過者）；0 = 停止收案。
-// 方案 B：只做網路購物，全集、子集各 30 人；網路銀行兩組停止收案。
-const QUOTA = {FE: 30, SE: 30, FB: 0, SB: 0};
+// 每組完成人數上限（只計注意力檢核通過者）：0 = 停止收案；null = 不設上限；數字 = 收滿即停止。
+// 方案 B：只做網路購物，全集、子集各以 20 人為目標，但超過 20 人仍可繼續收；網路銀行兩組停止收案。
+const QUOTA = {FE: null, SE: null, FB: 0, SB: 0};
+const TARGET = {FE: 20, SE: 20};   // 目標人數，只用於 doGet 顯示進度，不會擋人
 const SH_REG = 'registrations';   // 受試者編號登記
 const SH_RES = 'responses';       // 完成資料（每人一列，json 欄為完整紀錄）
 const REG_HEADER = ['registered_at', 'pid', 'condition', 'sid'];
@@ -59,7 +61,7 @@ function doPost(e) {
 /** 直接開啟網址：顯示各組已完成（注意力檢核通過）人數與登記人數。 */
 function doGet() {
   try {
-    return out_({ok: true, quota: QUOTA, completed: count_(true), registered: countReg_(), sheet_url: book_().getUrl()});
+    return out_({ok: true, target: TARGET, quota: QUOTA, completed: count_(true), registered: countReg_(), sheet_url: book_().getUrl()});
   } catch (err) {
     return out_({ok: false, error: String(err)});
   }
@@ -98,8 +100,8 @@ function register_(p) {
     return String(hit[3]) === String(p.sid) ? {ok: true, again: true} : {ok: false, error: 'duplicate'};
   }
   const q = QUOTA[p.condition];
-  if (!q) return {ok: false, error: 'closed'};
-  if ((count_(true)[p.condition] || 0) >= q) return {ok: false, error: 'full'};
+  if (q === 0 || q === undefined) return {ok: false, error: 'closed'};
+  if (typeof q === 'number' && (count_(true)[p.condition] || 0) >= q) return {ok: false, error: 'full'};
   reg.appendRow([new Date(), pid, p.condition, p.sid]);
   return {ok: true};
 }
