@@ -3,7 +3,7 @@
  *
  * 功能
  *   1. 受試者輸入編號時登記（register）：編號重複 → 回傳 duplicate，網頁顯示錯誤訊息
- *   2. 某組完成人數達 QUOTA → 回傳 full，網頁顯示「本組額滿」
+ *   2. 某組完成人數達 QUOTA → 回傳 full，網頁顯示「本組額滿」；QUOTA 為 0 的組 → 回傳 closed（停止收案）
  *   3. 完成實驗時寫入完整資料（submit）；同一編號不會被寫入兩次
  *
  * 設定步驟
@@ -24,7 +24,9 @@
  *
  * ※ 修改本程式後要「部署 → 管理部署作業 → 編輯 → 版本：新版本」才會生效。
  */
-const QUOTA = 10;                 // 每組完成人數上限（本研究每組 10 人；設 0 = 不限）
+// 每組完成人數上限（只計注意力檢核通過者）；0 = 停止收案。
+// 方案 B：只做網路購物，全集、子集各 30 人；網路銀行兩組停止收案。
+const QUOTA = {FE: 30, SE: 30, FB: 0, SB: 0};
 const SH_REG = 'registrations';   // 受試者編號登記
 const SH_RES = 'responses';       // 完成資料（每人一列，json 欄為完整紀錄）
 const REG_HEADER = ['registered_at', 'pid', 'condition', 'sid'];
@@ -95,7 +97,9 @@ function register_(p) {
     // 同一個瀏覽器工作階段重試（例如網路中斷後再按一次）視為成功；其他人用同一編號 → 重複
     return String(hit[3]) === String(p.sid) ? {ok: true, again: true} : {ok: false, error: 'duplicate'};
   }
-  if (QUOTA > 0 && (count_(true)[p.condition] || 0) >= QUOTA) return {ok: false, error: 'full'};
+  const q = QUOTA[p.condition];
+  if (!q) return {ok: false, error: 'closed'};
+  if ((count_(true)[p.condition] || 0) >= q) return {ok: false, error: 'full'};
   reg.appendRow([new Date(), pid, p.condition, p.sid]);
   return {ok: true};
 }

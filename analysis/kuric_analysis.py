@@ -399,8 +399,10 @@ def _plt():
 
 def fig_matrices(mats, sets, orders, out):
     plt, cmap = _plt()
-    fig, axes = plt.subplots(2, 2, figsize=(15, 13.5), gridspec_kw=dict(wspace=0.55, hspace=0.45))
-    for ax, c in zip(axes.flat, CONDS):
+    present = [c for c in CONDS if c in mats]
+    nr = (len(present) + 1) // 2
+    fig, axes = plt.subplots(nr, 2, figsize=(15, 6.8 * nr), gridspec_kw=dict(wspace=0.55, hspace=0.45), squeeze=False)
+    for ax, c in zip(axes.flat, present + [None] * (2 * nr - len(present))):
         if c not in mats: ax.axis("off"); continue
         cs = sets[c[1]]; o = orders[c[1]]
         S = mats[c].copy(); np.fill_diagonal(S, 1)
@@ -461,10 +463,12 @@ def main():
     recs = recs_all if a.keep_failed else [r for r in recs_all if r.get("attention_pass", True)]
     by = {c: [r for r in recs if r["condition"] == c] for c in CONDS}
     for c in CONDS: len_by[c] = len(by[c])
+    # 只分析有資料的卡片組（例如方案 B 只做網路購物時，banking 自動略過）
+    for d in [d for d, (fc, sc) in PAIRS.items() if not by[fc] and not by[sc]]: PAIRS.pop(d)
     md.append(f"讀入 {len(recs_all)} 筆；注意力檢核未通過 {n_fail} 筆" + ("（保留）" if a.keep_failed else "（排除）") +
-              f"；分析 {len(recs)} 筆：" + "、".join(f"{CNAME[c]} {len_by[c]}" for c in CONDS) + "\n")
+              f"；分析 {len(recs)} 筆：" + "、".join(f"{CNAME[c]} {len_by[c]}" for c in CONDS if len_by[c]) + "\n")
     if not a.keep_failed and n_fail:
-        md.append(f"> 補人提醒：本研究每組 10 人（原文每組 40 人，§3.1），被排除者需補足。\n")
+        md.append(f"> 補人提醒：被排除者不計入各組人數，需補足到目標人數（原文每組 40 人，§3.1）。\n")
 
     sets = {"E": CardSet("E"), "B": CardSet("B")}
     info = informativeness(recs)
@@ -604,7 +608,7 @@ def main():
             md.append(f"| {CNAME[c]} | " + " | ".join(f"{n_} ({v:.2f})" if n_ else "未達到" for n_, v in cells) + " |")
         pd.DataFrame(t6).to_csv(os.path.join(a.out, "table6_sample_size.csv"), index=False)
         md.append("\n原文 Table 6：Full-E 5/8/4/11、Subset-E 15/22/14/23、Full-B 14/22/20/35、Subset-B 25/31/30/37。"
-                  f"本研究每組只有 {min(len_by.values())}–{max(len_by.values())} 人，n 只能算到組內人數；"
+                  f"本研究每組 {min(v for v in len_by.values() if v)}–{max(len_by.values())} 人，n 只能算到組內人數；"
                   "「未達到」代表在現有人數內沒有達到門檻，需以迴歸外推或說明為限制。\n")
         fig_bootstrap({f"{c}|{CNAME[c]}": within[c] for c in within}, "組內自助法（對應原文 Fig 6）", "fig6_bootstrap_within.png", a.out)
 

@@ -11,7 +11,10 @@ window.CONFIG = {
   pidPattern: "^[A-Z0-9_-]{2,20}$",            // 受試者編號格式（輸入會自動轉大寫）
   pidHint: "例如 P01（英文字母或數字，2–20 字）",
   subsetSize: 30,            // 原文 §3.3.2：50 張中隨機抽 30 張（60%）
-  allowRandomAssign: true,   // 網址沒有 ?cond= 時是否隨機分派組別
+  allowRandomAssign: true,   // 網址沒有 ?cond= 時是否隨機分派組別（只會分到 activeConds 裡的組）
+  // 目前收案的組別。方案 B：只做網路購物（FE 全集、SE 子集），網路銀行兩組停止收案。
+  // 其他組的網頁會顯示「本組已停止收案」。每組人數上限在 apps_script/Code.gs 的 QUOTA 設定。
+  activeConds: ["FE", "SE"],
   // ---- 以下為研究材料，除非要更改實驗設計，請勿修改 ----
   // BFI-2-XS（Soto & John, 2017b）15 題，中文題目取自 Zhang et al. (2022) 中文版 BFI-2 附錄（轉為繁體）。
   // bfi2 = 該題在 60 題 BFI-2 中的題號；反向計分與 BFI-2-XS 官方計分鍵一致。

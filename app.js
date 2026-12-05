@@ -91,7 +91,8 @@ let S = null;
 function save(){ if (S) store.set(K.sess(S.sid), S); }
 function newSession(){
   let cond = CONFIG.fixedCond || (Q.get("cond")||"").toUpperCase();
-  if (!CONDS[cond]) cond = CONFIG.allowRandomAssign ? Object.keys(CONDS)[rnd(4)] : null;
+  const active = (CONFIG.activeConds && CONFIG.activeConds.length) ? CONFIG.activeConds : Object.keys(CONDS);
+  if (!CONDS[cond]) cond = CONFIG.allowRandomAssign ? active[rnd(active.length)] : null;
   if (!cond) return null;
   const c = CONDS[cond];
   const all = CARDSETS[c.domain].cards.map(x=>x.id);
@@ -112,6 +113,11 @@ function boot(){
     if (s && CONFIG.fixedCond && s.cond !== CONFIG.fixedCond) s = null;   // 同一台電腦開不同組頁面時不互相接續
   }
   S = s || newSession();
+  if (S && CONFIG.activeConds && CONFIG.activeConds.length && !CONFIG.activeConds.includes(S.cond) && !S.submitted){
+    app.append(h("h1",{},"本組已停止收案"),
+      h("div",{class:"box"}, h("p",{},"這個實驗連結目前不再收集資料，感謝您願意協助。若您是收到研究者邀請，請向研究者索取新的連結。")));
+    return;
+  }
   if (!S){ app.append(h("div",{class:"box"},h("h1",{},"連結無效"),h("p",{},"這個連結缺少組別參數，請向研究者索取正確連結。"))); return; }
   store.set(K.last, S.sid); save();
   render();
@@ -194,6 +200,7 @@ function renderPid(){
 const MSG = {
   duplicate: id => `受試者編號「${id}」已經被使用過了，請確認編號是否輸入正確；若沒有輸入錯誤，請洽詢研究者。`,
   full: "本組的受試者人數已經額滿，感謝您的協助，請洽詢研究者。",
+  closed: "本組已停止收案，感謝您的協助，請洽詢研究者。",
   network: "無法連線到線上表單，請確認網路連線後再按一次「確認編號」。"
 };
 async function api(payload){
@@ -226,6 +233,7 @@ async function registerPid(pid){
     if (r.ok) return {ok:true};
     if (r.error==="duplicate") return {ok:false, msg:MSG.duplicate(pid)};
     if (r.error==="full") return {ok:false, msg:MSG.full};
+    if (r.error==="closed") return {ok:false, msg:MSG.closed};
     return {ok:false, msg:"線上表單回報錯誤：" + (r.error || "未知錯誤") + "，請洽詢研究者。"};
   }catch(e){ return {ok:false, msg:apiErrMsg(e)}; }
 }
