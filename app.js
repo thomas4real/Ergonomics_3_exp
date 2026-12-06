@@ -175,10 +175,11 @@ function renderPid(){
                          placeholder:"請輸入受試者編號"});
   inp.value = S.pid || S.pidPrefill || "";
   const btn = h("button",{id:"pidbtn"}, "確認編號");
+  const hint = h("div",{class:"pidprog", id:"pidprog"});
   app.append(h("h1",{},"受試者編號"),
     h("div",{class:"box"},
       h("p",{},"請輸入研究者提供給您的受試者編號。每個編號只能使用一次，確認後就不能更改。"),
-      h("label",{for:"pidin", class:"muted"}, CONFIG.pidHint), inp,
+      h("label",{for:"pidin", class:"muted"}, CONFIG.pidHint), inp, hint,
       !CONFIG.endpoint ? h("p",{class:"muted", style:"margin-top:12px"},"（測試模式：尚未設定線上表單，編號只會在這台電腦上檢查是否重複。）") : null),
     errBox(),
     h("div",{class:"btnrow"}, h("button",{class:"secondary", onclick:()=>go(-1)},"上一步"), btn));
@@ -189,9 +190,10 @@ function renderPid(){
     btn.disabled = true; btn.textContent = "確認中…（可能需要 5–10 秒）";
     const res = await registerPid(pid);
     btn.disabled = false; btn.textContent = "確認編號";
-    if (!res.ok) return showErr(res.msg);
+    if (!res.ok){ if (res.info) showPidProgress(hint, inp, res.info); else if (res.dup) loadPidProgress(hint, inp); return showErr(res.msg); }
     S.pid = pid; S.t.registered = nowISO(); go(1);
   };
+  loadPidProgress(hint, inp);
   btn.addEventListener("click", submit);
   inp.addEventListener("keydown", e=>{ if (e.key==="Enter") submit(); });
   inp.addEventListener("input", ()=>document.getElementById("err").classList.remove("show"));
@@ -221,17 +223,50 @@ function apiErrMsg(e){
   if (e && e.message==="NOTJSON") return "線上表單設定有誤（沒有回傳資料，可能是部署權限不是「所有人」），請洽詢研究者。";
   return MSG.network;
 }
+/* 編號進度提示：向線上表單（doGet）取得 pid_last / pid_next；只顯示 P 編號，不顯示其他人輸入的其他格式編號 */
+async function fetchPidProgress(){
+  if (CONFIG.pidProgress === false) return null;
+  if (!CONFIG.endpoint){                        // 測試模式：用這台電腦上用過的編號計算
+    const pre = (CONFIG.pidPrefix || "P").toUpperCase(), dig = CONFIG.pidDigits || 2, re = new RegExp("^" + pre + "(\\d+)$");
+    let max = 0; (store.get(K.used) || []).forEach(p => { const m = String(p).match(re); if (m) max = Math.max(max, +m[1]); });
+    const fmt = n => pre + String(n).padStart(dig, "0");
+    return {pid_last: max ? fmt(max) : null, pid_next: fmt(max + 1)};
+  }
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r = await fetch(CONFIG.endpoint + (CONFIG.endpoint.includes("?") ? "&" : "?") + "t=" + Date.now(), {signal:ctl.signal, redirect:"follow"});
+    const o = JSON.parse(await r.text());
+    return (o && o.pid_next) ? {pid_last:o.pid_last || null, pid_next:o.pid_next} : null;   // 舊版 Code.gs 沒有這兩個欄位 → 不顯示
+  }catch(e){ console.warn("無法取得編號進度：", e); return null; }
+  finally{ clearTimeout(timer); }
+}
+async function loadPidProgress(box, inp){
+  if (CONFIG.pidProgress === false || S.pid) return;
+  box.textContent = "正在讀取目前的編號進度…"; box.className = "pidprog muted";
+  showPidProgress(box, inp, await fetchPidProgress());
+}
+function showPidProgress(box, inp, info){
+  box.textContent = "";
+  if (!info){ box.className = "pidprog"; return; }
+  box.className = "pidprog show";
+  box.append(
+    h("span",{}, info.pid_last ? `目前已登記到 ` : "目前還沒有人登記，", info.pid_last ? h("b",{}, info.pid_last) : "",
+                 info.pid_last ? "，下一個可用編號：" : "第一個編號：", h("b",{}, info.pid_next)),
+    h("button",{class:"secondary small", type:"button", onclick:()=>{ inp.value = info.pid_next; inp.focus();
+                 document.getElementById("err").classList.remove("show"); }}, `使用 ${info.pid_next}`),
+    h("span",{class:"muted note"}, "若研究者已給您編號，請以研究者提供的為準。"));
+}
 async function registerPid(pid){
   if (!CONFIG.endpoint){
     const used = store.get(K.used) || [];
-    if (used.includes(pid)) return {ok:false, msg:MSG.duplicate(pid)};
+    if (used.includes(pid)) return {ok:false, dup:true, msg:MSG.duplicate(pid)};
     used.push(pid); store.set(K.used, used);
     return {ok:true};
   }
   try{
     const r = await api({action:"register", pid, sid:S.sid, condition:S.cond, study_id:CONFIG.studyId});
     if (r.ok) return {ok:true};
-    if (r.error==="duplicate") return {ok:false, msg:MSG.duplicate(pid)};
+    if (r.error==="duplicate") return {ok:false, dup:true, msg:MSG.duplicate(pid), info:r.pid_next ? {pid_last:r.pid_last||null, pid_next:r.pid_next} : null};
     if (r.error==="full") return {ok:false, msg:MSG.full};
     if (r.error==="closed") return {ok:false, msg:MSG.closed};
     return {ok:false, msg:"線上表單回報錯誤：" + (r.error || "未知錯誤") + "，請洽詢研究者。"};

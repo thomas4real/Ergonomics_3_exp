@@ -10,6 +10,8 @@ window.CONFIG = {
   endpoint: "https://script.google.com/macros/s/AKfycbzqgqV_CtDw1i0cV3mtgBR4yxnWMVj2AXbol16jWgyoR7jn0rtuIWb3uRitmo8kCbYG/exec",
   pidPattern: "^[A-Z0-9_-]{2,20}$",            // 受試者編號格式（輸入會自動轉大寫）
   pidHint: "例如 P01（英文字母或數字，2–20 字）",
+  pidProgress: true,         // 在編號頁顯示「目前已登記到 P07，下一個可用編號 P08」的提示（資料來自線上表單）
+  pidPrefix: "P", pidDigits: 2,   // 測試模式（沒有 endpoint）時，本機計算編號提示用的格式；正式施測以 Code.gs 的設定為準
   subsetSize: 30,            // 原文 §3.3.2：50 張中隨機抽 30 張（60%）
   allowRandomAssign: true,   // 網址沒有 ?cond= 時是否隨機分派組別（只會分到 activeConds 裡的組）
   // 目前收案的組別。方案 B：只做網路購物（FE 全集、SE 子集），網路銀行兩組停止收案。

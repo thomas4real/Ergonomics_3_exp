@@ -29,6 +29,8 @@
 // 方案 B：只做網路購物，全集、子集各以 20 人為目標，但超過 20 人仍可繼續收；網路銀行兩組停止收案。
 const QUOTA = {FE: null, SE: null, FB: 0, SB: 0};
 const TARGET = {FE: 20, SE: 20};   // 目標人數，只用於 doGet 顯示進度，不會擋人
+const PID_PREFIX = 'P';          // 編號提示只計算「P + 數字」格式的編號（P01、P02…）；其他格式的編號不會顯示出來
+const PID_DIGITS = 2;            // 下一個編號補零到幾位數：2 → P08、P10；超過 99 會自動變成 P100
 const SH_REG = 'registrations';   // 受試者編號登記
 const SH_RES = 'responses';       // 完成資料（每人一列，json 欄為完整紀錄）
 const REG_HEADER = ['registered_at', 'pid', 'condition', 'sid'];
@@ -58,10 +60,11 @@ function doPost(e) {
   }
 }
 
-/** 直接開啟網址：顯示各組已完成（注意力檢核通過）人數與登記人數。 */
+/** 直接開啟網址：顯示各組已完成（注意力檢核通過）人數、登記人數，以及目前編號進度（pid_last / pid_next）。 */
 function doGet() {
   try {
-    return out_({ok: true, target: TARGET, quota: QUOTA, completed: count_(true), registered: countReg_(), sheet_url: book_().getUrl()});
+    const o = {ok: true, target: TARGET, quota: QUOTA, completed: count_(true), registered: countReg_(), sheet_url: book_().getUrl()};
+    return out_(Object.assign(o, pidInfo_()));
   } catch (err) {
     return out_({ok: false, error: String(err)});
   }
@@ -97,7 +100,7 @@ function register_(p) {
   const hit = rows_(reg).find(r => norm_(r[1]) === pid);
   if (hit) {
     // 同一個瀏覽器工作階段重試（例如網路中斷後再按一次）視為成功；其他人用同一編號 → 重複
-    return String(hit[3]) === String(p.sid) ? {ok: true, again: true} : {ok: false, error: 'duplicate'};
+    return String(hit[3]) === String(p.sid) ? {ok: true, again: true} : Object.assign({ok: false, error: 'duplicate'}, pidInfo_());
   }
   const q = QUOTA[p.condition];
   if (q === 0 || q === undefined) return {ok: false, error: 'closed'};
@@ -164,5 +167,16 @@ function countReg_() {
   const n = {};
   rows_(sheet_(SH_REG, REG_HEADER)).forEach(r => { n[r[2]] = (n[r[2]] || 0) + 1; });
   return n;
+}
+/** 編號進度：只看 registrations 中「P + 數字」的編號，回傳最大者與下一個可用編號（不會回傳其他人的其他編號）。 */
+function pidInfo_() {
+  const re = new RegExp('^' + PID_PREFIX + '(\\d+)$');
+  let max = 0;
+  rows_(sheet_(SH_REG, REG_HEADER)).forEach(r => {
+    const m = norm_(r[1]).match(re);
+    if (m) max = Math.max(max, Number(m[1]));
+  });
+  const fmt = n => PID_PREFIX + String(n).padStart(PID_DIGITS, '0');
+  return {pid_last: max ? fmt(max) : null, pid_next: fmt(max + 1)};
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

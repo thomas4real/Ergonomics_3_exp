@@ -97,3 +97,11 @@ table.adm td,table.adm th{border:1px solid var(--line);padding:6px 8px;text-alig
   .likert .end{grid-column:span 5;text-align:left!important;padding:0!important}
   .likert .end.r{order:7;text-align:right!important}
 }
+
+/* 編號進度提示 */
+.pidprog{display:none;margin-top:12px;max-width:560px}
+.pidprog.muted{display:block;font-size:14px}
+.pidprog.show{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:8px;background:var(--accent-soft)}
+.pidprog.show b{font-size:17px;letter-spacing:.5px}
+.pidprog .note{flex-basis:100%;font-size:13px}
+button.small{padding:6px 12px;font-size:14px}
