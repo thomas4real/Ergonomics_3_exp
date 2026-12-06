@@ -247,7 +247,8 @@ async function loadPidProgress(box, inp){
 }
 function showPidProgress(box, inp, info){
   box.textContent = "";
-  if (!info){ box.className = "pidprog"; return; }
+  if (!info){                                   // 讀不到（舊版 Code.gs 或連線失敗）：顯示一行灰字，方便研究者判斷原因
+    box.className = "pidprog muted"; box.textContent = "（暫時無法顯示目前的編號進度，請直接輸入研究者提供的編號）"; return; }
   box.className = "pidprog show";
   box.append(
     h("span",{}, info.pid_last ? `目前已登記到 ` : "目前還沒有人登記，", info.pid_last ? h("b",{}, info.pid_last) : "",
