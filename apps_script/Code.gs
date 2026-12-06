@@ -71,16 +71,18 @@ function doGet() {
 }
 
 /**
- * 取得資料試算表：
- *   - 從試算表「擴充功能 → Apps Script」建立的（容器繫結）→ 用那份試算表
- *   - 從 script.google.com 獨立建立的 → 第一次自動新建一份，並把 ID 記在指令碼屬性，之後都用同一份
+ * 取得資料試算表（依序）：
+ *   1. 指令碼屬性 SHEET_ID 有值 → 一律用那份試算表（要讓新的專案沿用既有資料時，把舊試算表的 ID 填在這裡）
+ *   2. 從試算表「擴充功能 → Apps Script」建立的（容器繫結）→ 用那份試算表
+ *   3. 獨立專案第一次執行 → 自動新建「卡片分類實驗資料」，並把 ID 記進 SHEET_ID
+ * 試算表 ID = 網址 /d/ 與 /edit 之間那一串。
  */
 function book_() {
-  const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
+  if (id) return SpreadsheetApp.openById(id.trim());
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
   const ss = SpreadsheetApp.create('卡片分類實驗資料');
   props.setProperty('SHEET_ID', ss.getId());
   return ss;
