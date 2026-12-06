@@ -7,7 +7,7 @@ window.CONFIG = {
   studyId: "kuric2026-rep",
   // ① 線上表單網址：Google Apps Script 部署後的「網頁應用程式網址」（…/exec），貼在兩個引號中間。
   //    正式施測必填。留空＝測試模式：編號只在這台電腦上檢查重複，資料只存本機與 JSON 下載。
-  endpoint: "https://script.google.com/macros/s/AKfycbzqgqV_CtDw1i0cV3mtgBR4yxnWMVj2AXbol16jWgyoR7jn0rtuIWb3uRitmo8kCbYG/exec",
+  endpoint: "https://script.google.com/macros/s/AKfycbws-6LkOqueSpTvypB1gunzy1rh-FFrZpJjI2ySr0G_SVY3UtKpF0iuFfNVNe9QPFjV/exec",
   pidPattern: "^[A-Z0-9_-]{2,20}$",            // 受試者編號格式（輸入會自動轉大寫）
   pidHint: "例如 P01（英文字母或數字，2–20 字）",
   pidProgress: true,         // 在編號頁顯示「目前已登記到 P07，下一個可用編號 P08」的提示（資料來自線上表單）
