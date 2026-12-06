@@ -236,7 +236,9 @@ async function fetchPidProgress(){
   try{
     const r = await fetch(CONFIG.endpoint + (CONFIG.endpoint.includes("?") ? "&" : "?") + "t=" + Date.now(), {signal:ctl.signal, redirect:"follow"});
     const o = JSON.parse(await r.text());
-    return (o && o.pid_next) ? {pid_last:o.pid_last || null, pid_next:o.pid_next} : null;   // 舊版 Code.gs 沒有這兩個欄位 → 不顯示
+    if (o && o.pid_next) return {pid_last:o.pid_last || null, pid_next:o.pid_next};
+    console.warn("線上表單沒有回傳 pid_next：config.js 的 endpoint 很可能仍是舊版 Code.gs 的部署。伺服器回應：", o);   // 舊版 Code.gs 沒有這兩個欄位 → 不顯示
+    return null;
   }catch(e){ console.warn("無法取得編號進度：", e); return null; }
   finally{ clearTimeout(timer); }
 }
